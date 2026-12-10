@@ -9,7 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --pine-dark: #0b2419;
@@ -42,7 +43,6 @@
       overflow-x: hidden;
     }
 
-    /* Snow Canvas */
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -809,7 +809,7 @@
       <div class="sidebar-footer">
         <div class="nav-label" style="padding:0; margin-bottom:2px;">ส่งออกรายงาน (Export)</div>
         <div class="export-grid">
-          <button class="btn-sm" onclick="exportPDF()" title="ส่งออกเป็น PDF">📄 PDF</button>
+          <button class="btn-sm" onclick="exportPDF()" title="ส่งออกเป็น PDF ครบทุกแถว">📄 PDF</button>
           <button class="btn-sm" onclick="exportExcel()" title="ส่งออกเป็น Excel">📗 Excel</button>
           <button class="btn-sm" onclick="exportCSV()" title="ส่งออกเป็น CSV">🧾 CSV</button>
         </div>
@@ -1792,17 +1792,87 @@
     }
 
     function exportPDF() {
-      showToast('📄 กำลังสร้างไฟล์ PDF กรุณารอสักครู่...');
-      const element = document.getElementById('printable-area');
-      html2pdf().set({
-        margin: 8,
-        filename: 'StudentsPerformance_Christmas_Report.pdf',
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 1.5, backgroundColor: '#0b2419' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-      }).from(element).save().then(() => {
-        showToast('✅ ดาวน์โหลดรายงาน PDF สำเร็จ!');
-      });
+      showToast('📄 กำลังสร้างรายงาน PDF ครบทั้ง ' + students.length.toLocaleString() + ' แถว...');
+      
+      setTimeout(() => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        const total = students.length;
+        const avgMath = calcMean(students.map(s => s.math)).toFixed(2);
+        const avgRead = calcMean(students.map(s => s.reading)).toFixed(2);
+        const avgWrite = calcMean(students.map(s => s.writing)).toFixed(2);
+
+        // Header Bar
+        doc.setFillColor(18, 56, 40);
+        doc.rect(0, 0, 297, 26, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.text('StudentsPerformance Analytics Report (Christmas Edition)', 14, 12);
+        
+        doc.setFontSize(10);
+        doc.setTextColor(229, 185, 76);
+        doc.text(
+          `Total Records: ${total.toLocaleString()} | Mean Math: ${avgMath} | Mean Reading: ${avgRead} | Mean Writing: ${avgWrite}`,
+          14,
+          20
+        );
+
+        // All 1,000 Rows Table
+        const tableRows = students.map((s, index) => [
+          index + 1,
+          s.gender,
+          s.race,
+          s.edu,
+          s.lunch,
+          s.prep,
+          s.math,
+          s.reading,
+          s.writing,
+          ((s.math + s.reading + s.writing) / 3).toFixed(2)
+        ]);
+
+        doc.autoTable({
+          startY: 32,
+          head: [['#', 'Gender', 'Race/Ethnicity', 'Parental Education', 'Lunch', 'Test Prep', 'Math', 'Reading', 'Writing', 'Average']],
+          body: tableRows,
+          theme: 'grid',
+          styles: {
+            fontSize: 8.5,
+            cellPadding: 2.2,
+            textColor: [30, 30, 30]
+          },
+          headStyles: {
+            fillColor: [184, 41, 61],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center'
+          },
+          alternateRowStyles: {
+            fillColor: [246, 249, 247]
+          },
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 12 },
+            6: { halign: 'center', cellWidth: 16 },
+            7: { halign: 'center', cellWidth: 18 },
+            8: { halign: 'center', cellWidth: 18 },
+            9: { halign: 'center', cellWidth: 20, fontStyle: 'bold' }
+          },
+          didDrawPage: function (data) {
+            const pageCount = doc.internal.getNumberOfPages();
+            doc.setFontSize(8);
+            doc.setTextColor(120);
+            doc.text(
+              `Page ${data.pageNumber} of ${pageCount}`,
+              doc.internal.pageSize.getWidth() - 32,
+              doc.internal.pageSize.getHeight() - 8
+            );
+          }
+        });
+
+        doc.save(`StudentsPerformance_Report_${total}_Rows.pdf`);
+        showToast(`✅ ส่งออก PDF ครบ ${total.toLocaleString()} แถวสำเร็จ!`);
+      }, 100);
     }
 
     function resetDefaultData() {
