@@ -1683,7 +1683,7 @@ let pendingDeleteIdx = -1;
       applyFilters();
     });
 
-    function editStudent(globalIdx) {
+function editStudent(globalIdx) {
    const s = students[globalIdx];
    if (!s) return;
    document.getElementById('m-edit-index').value = globalIdx;
@@ -1698,20 +1698,20 @@ let pendingDeleteIdx = -1;
 
    document.getElementById('edit-modal-title').textContent = `✏️ แก้ไขข้อมูลนักเรียน (ID: #${s.id})`;
    document.getElementById('edit-modal').classList.add('show');
- }
+    }
 
- function closeEditModal() {
-   document.getElementById('m-edit-index').value = -1;
-   document.getElementById('edit-modal').classList.remove('show');
- }
+    function closeEditModal() {
+    document.getElementById('m-edit-index').value = -1;
+    document.getElementById('edit-modal').classList.remove('show');
+    }
 
- function cancelEdit() {
-   closeEditModal();
- }
+    function cancelEdit() {
+    closeEditModal();
+    }
 
- document.getElementById('edit-modal-form').addEventListener('submit', (e) => {
-   e.preventDefault();
-   const editIdx = parseInt(document.getElementById('m-edit-index').value, 10);
+    document.getElementById('edit-modal-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editIdx = parseInt(document.getElementById('m-edit-index').value, 10);
    if (editIdx < 0 || !students[editIdx]) return;
 
    students[editIdx] = {
@@ -1726,26 +1726,14 @@ let pendingDeleteIdx = -1;
      writing: Math.max(0, Math.min(100, parseInt(document.getElementById('m-writing').value, 10) || 0))
    };
 
-   saveData();
-   applyFilters();
-   closeEditModal();
-   showToast('✅ บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว');
- });
-
-    function cancelEdit() {
-      document.getElementById('edit-index').value = -1;
-      document.getElementById('form-mode-title').textContent = '➕ เพิ่มข้อมูลนักเรียนใหม่';
-      document.getElementById('submit-student-btn').textContent = '💾 บันทึกข้อมูลนักเรียน';
-      document.getElementById('cancel-edit-btn').style.display = 'none';
+    saveData();
+    applyFilters();
+    closeEditModal();
+    showToast('✅ บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว');
+    }); function closeEditModal() {
+    document.getElementById('m-edit-index').value = -1;
+    document.getElementById('edit-modal').classList.remove('show');
     }
-    function deleteStudent(globalIdx) {
-    const s = students[globalIdx];
-    if (!s) return;
-    pendingDeleteIdx = globalIdx;
-    document.getElementById('delete-modal-text').innerHTML =
-    `ต้องการลบข้อมูลนักเรียน <strong style="color:var(--gold);">ID #${s.id}</strong> (${s.gender}, ${s.race}) ใช่หรือไม่?<br><span style="font-size:12px; color:var(--text-muted);">การลบนี้ไม่สามารถกู้คืนได้</span>`;
-    document.getElementById('delete-modal').classList.add('show');
- }
 
  function closeDeleteModal() {
    pendingDeleteIdx = -1;
