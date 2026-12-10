@@ -1003,7 +1003,75 @@
           </div>
           <div class="status-pill" id="filtered-count-badge">🔍 แสดงผล: 1,000 / 1,000 รายการ</div>
         </div>
-
+<!-- Christmas Edit Modal -->
+  <div id="edit-modal" class="xmas-modal-backdrop">
+    <div class="xmas-modal-card xmas-edit-card">
+      <div class="xmas-modal-title" id="edit-modal-title">✏️ แก้ไขข้อมูลนักเรียน</div>
+      <form id="edit-modal-form">
+        <input type="hidden" id="m-edit-index" value="-1" />
+        <div class="xmas-edit-grid">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>เพศ (Gender)</label>
+            <select id="m-gender" class="form-control">
+              <option value="female">female (หญิง)</option>
+              <option value="male">male (ชาย)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>กลุ่มเชื้อชาติ (Race/Ethnicity)</label>
+            <select id="m-race" class="form-control">
+              <option value="group A">group A</option>
+              <option value="group B">group B</option>
+              <option value="group C">group C</option>
+              <option value="group D">group D</option>
+              <option value="group E">group E</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>การศึกษาผู้ปกครอง</label>
+            <select id="m-edu" class="form-control">
+              <option value="some high school">some high school</option>
+              <option value="high school">high school</option>
+              <option value="some college">some college</option>
+              <option value="associate's degree">associate's degree</option>
+              <option value="bachelor's degree">bachelor's degree</option>
+              <option value="master's degree">master's degree</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>อาหารกลางวัน (Lunch)</label>
+            <select id="m-lunch" class="form-control">
+              <option value="standard">standard</option>
+              <option value="free/reduced">free/reduced</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>คอร์สเตรียมสอบ (Test Prep)</label>
+            <select id="m-prep" class="form-control">
+              <option value="none">none</option>
+              <option value="completed">completed</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>คะแนน Math (0-100)</label>
+            <input type="number" id="m-math" class="form-control" min="0" max="100" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>คะแนน Reading (0-100)</label>
+            <input type="number" id="m-reading" class="form-control" min="0" max="100" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>คะแนน Writing (0-100)</label>
+            <input type="number" id="m-writing" class="form-control" min="0" max="100" required />
+          </div>
+        </div>
+        <div class="xmas-modal-actions">
+          <button type="button" class="btn btn-cancel-xmas" onclick="closeEditModal()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">💾 บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>document.getElementById('student-form').addEventListener
         <!-- Add / Edit Student Form -->
         <div class="panel-card">
           <div class="panel-title">
@@ -1657,9 +1725,8 @@ let pendingDeleteIdx = -1;
     // ==================== DATA MANAGEMENT (CRUD & FILTER) ====================
     document.getElementById('student-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const editIdx = parseInt(document.getElementById('edit-index').value, 10);
       const record = {
-        id: editIdx >= 0 ? students[editIdx].id : (students.length ? Math.max(...students.map(s => s.id)) + 1 : 1),
+        id: students.length ? Math.max(...students.map(s => s.id)) + 1 : 1,
         gender: document.getElementById('f-gender').value,
         race: document.getElementById('f-race').value,
         edu: document.getElementById('f-edu').value,
@@ -1670,18 +1737,87 @@ let pendingDeleteIdx = -1;
         writing: Math.max(0, Math.min(100, parseInt(document.getElementById('f-writing').value, 10) || 0))
       };
 
-      if (editIdx >= 0) {
-        students[editIdx] = record;
-        showToast('✅ อัปเดตข้อมูลนักเรียนเรียบร้อยแล้ว');
-        cancelEdit();
-      } else {
-        students.unshift(record);
-        showToast('➕ เพิ่มข้อมูลนักเรียนใหม่เรียบร้อยแล้ว');
-      }
-
+      students.unshift(record);
       saveData();
       applyFilters();
+      showToast('➕ เพิ่มข้อมูลนักเรียนใหม่เรียบร้อยแล้ว');
     });
+
+    function editStudent(globalIdx) {
+      const s = students[globalIdx];
+      if (!s) return;
+      document.getElementById('m-edit-index').value = globalIdx;
+      document.getElementById('m-gender').value = s.gender;
+      document.getElementById('m-race').value = s.race;
+      document.getElementById('m-edu').value = s.edu;
+      document.getElementById('m-lunch').value = s.lunch;
+      document.getElementById('m-prep').value = s.prep;
+      document.getElementById('m-math').value = s.math;
+      document.getElementById('m-reading').value = s.reading;
+      document.getElementById('m-writing').value = s.writing;
+
+      document.getElementById('edit-modal-title').textContent = `✏️ แก้ไขข้อมูลนักเรียน (ID: #${s.id})`;
+      document.getElementById('edit-modal').classList.add('show');
+    }
+
+    function closeEditModal() {
+      document.getElementById('m-edit-index').value = -1;
+      document.getElementById('edit-modal').classList.remove('show');
+    }
+
+    function cancelEdit() {
+      closeEditModal();
+    }
+
+    const editModalForm = document.getElementById('edit-modal-form');
+    if (editModalForm) {
+      editModalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editIdx = parseInt(document.getElementById('m-edit-index').value, 10);
+        if (editIdx < 0 || !students[editIdx]) return;
+
+        students[editIdx] = {
+          id: students[editIdx].id,
+          gender: document.getElementById('m-gender').value,
+          race: document.getElementById('m-race').value,
+          edu: document.getElementById('m-edu').value,
+          lunch: document.getElementById('m-lunch').value,
+          prep: document.getElementById('m-prep').value,
+          math: Math.max(0, Math.min(100, parseInt(document.getElementById('m-math').value, 10) || 0)),
+          reading: Math.max(0, Math.min(100, parseInt(document.getElementById('m-reading').value, 10) || 0)),
+          writing: Math.max(0, Math.min(100, parseInt(document.getElementById('m-writing').value, 10) || 0))
+        };
+
+        saveData();
+        applyFilters();
+        closeEditModal();
+        showToast('✅ บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว');
+      });
+    }
+
+    function deleteStudent(globalIdx) {
+      const s = students[globalIdx];
+      if (!s) return;
+      pendingDeleteIdx = globalIdx;
+      document.getElementById('delete-modal-text').innerHTML =
+        `ต้องการลบข้อมูลนักเรียน <strong style="color:var(--gold);">ID #${s.id}</strong> (${s.gender}, ${s.race}) ใช่หรือไม่?<br><span style="font-size:12px; color:var(--text-muted);">การลบนี้ไม่สามารถกู้คืนได้</span>`;
+      document.getElementById('delete-modal').classList.add('show');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteIdx = -1;
+      document.getElementById('delete-modal').classList.remove('show');
+    }
+
+    function confirmDeleteStudent() {
+      if (pendingDeleteIdx >= 0) {
+        students.splice(pendingDeleteIdx, 1);
+        saveData();
+        applyFilters();
+        showToast('🎄 ลบข้อมูลนักเรียนเรียบร้อยแล้ว');
+      }
+      closeDeleteModal();
+    }
 
 function editStudent(globalIdx) {
    const s = students[globalIdx];
