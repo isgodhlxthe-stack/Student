@@ -753,7 +753,19 @@
       border: 1px solid var(--pine-border);
     }
     .btn-cancel-xmas:hover { background: rgba(255, 255, 255, 0.18); }
-
+    .xmas-edit-card {
+    max-width: 660px;
+    text-align: left;
+    }
+    .xmas-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 14px 0 20px;
+    }
+    @media (max-width: 560px) {
+   .xmas-edit-grid { grid-template-columns: 1fr; }
+ }
 /* Toast */
     #toast {
       position: fixed;
@@ -1672,23 +1684,53 @@ let pendingDeleteIdx = -1;
     });
 
     function editStudent(globalIdx) {
-      const s = students[globalIdx];
-      if (!s) return;
-      document.getElementById('edit-index').value = globalIdx;
-      document.getElementById('f-gender').value = s.gender;
-      document.getElementById('f-race').value = s.race;
-      document.getElementById('f-edu').value = s.edu;
-      document.getElementById('f-lunch').value = s.lunch;
-      document.getElementById('f-prep').value = s.prep;
-      document.getElementById('f-math').value = s.math;
-      document.getElementById('f-reading').value = s.reading;
-      document.getElementById('f-writing').value = s.writing;
+   const s = students[globalIdx];
+   if (!s) return;
+   document.getElementById('m-edit-index').value = globalIdx;
+   document.getElementById('m-gender').value = s.gender;
+   document.getElementById('m-race').value = s.race;
+   document.getElementById('m-edu').value = s.edu;
+   document.getElementById('m-lunch').value = s.lunch;
+   document.getElementById('m-prep').value = s.prep;
+   document.getElementById('m-math').value = s.math;
+   document.getElementById('m-reading').value = s.reading;
+   document.getElementById('m-writing').value = s.writing;
 
-      document.getElementById('form-mode-title').textContent = `✏️ แก้ไขข้อมูลนักเรียน (ID: #${s.id})`;
-      document.getElementById('submit-student-btn').textContent = '💾 บันทึกการแก้ไข';
-      document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+   document.getElementById('edit-modal-title').textContent = `✏️ แก้ไขข้อมูลนักเรียน (ID: #${s.id})`;
+   document.getElementById('edit-modal').classList.add('show');
+ }
+
+ function closeEditModal() {
+   document.getElementById('m-edit-index').value = -1;
+   document.getElementById('edit-modal').classList.remove('show');
+ }
+
+ function cancelEdit() {
+   closeEditModal();
+ }
+
+ document.getElementById('edit-modal-form').addEventListener('submit', (e) => {
+   e.preventDefault();
+   const editIdx = parseInt(document.getElementById('m-edit-index').value, 10);
+   if (editIdx < 0 || !students[editIdx]) return;
+
+   students[editIdx] = {
+     id: students[editIdx].id,
+     gender: document.getElementById('m-gender').value,
+     race: document.getElementById('m-race').value,
+     edu: document.getElementById('m-edu').value,
+     lunch: document.getElementById('m-lunch').value,
+     prep: document.getElementById('m-prep').value,
+     math: Math.max(0, Math.min(100, parseInt(document.getElementById('m-math').value, 10) || 0)),
+     reading: Math.max(0, Math.min(100, parseInt(document.getElementById('m-reading').value, 10) || 0)),
+     writing: Math.max(0, Math.min(100, parseInt(document.getElementById('m-writing').value, 10) || 0))
+   };
+
+   saveData();
+   applyFilters();
+   closeEditModal();
+   showToast('✅ บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว');
+ });
 
     function cancelEdit() {
       document.getElementById('edit-index').value = -1;
