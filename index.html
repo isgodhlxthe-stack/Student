@@ -1696,17 +1696,29 @@ let pendingDeleteIdx = -1;
       document.getElementById('submit-student-btn').textContent = '💾 บันทึกข้อมูลนักเรียน';
       document.getElementById('cancel-edit-btn').style.display = 'none';
     }
-
     function deleteStudent(globalIdx) {
-      const s = students[globalIdx];
-      if (!s) return;
-      if (confirm(`ต้องการลบข้อมูลนักเรียน ID #${s.id} ใช่หรือไม่?`)) {
-        students.splice(globalIdx, 1);
-        saveData();
-        applyFilters();
-        showToast('🗑️ ลบข้อมูลนักเรียนเรียบร้อยแล้ว');
-      }
-    }
+    const s = students[globalIdx];
+    if (!s) return;
+    pendingDeleteIdx = globalIdx;
+    document.getElementById('delete-modal-text').innerHTML =
+    `ต้องการลบข้อมูลนักเรียน <strong style="color:var(--gold);">ID #${s.id}</strong> (${s.gender}, ${s.race}) ใช่หรือไม่?<br><span style="font-size:12px; color:var(--text-muted);">การลบนี้ไม่สามารถกู้คืนได้</span>`;
+    document.getElementById('delete-modal').classList.add('show');
+ }
+
+ function closeDeleteModal() {
+   pendingDeleteIdx = -1;
+   document.getElementById('delete-modal').classList.remove('show');
+ }
+
+ function confirmDeleteStudent() {
+   if (pendingDeleteIdx >= 0) {
+     students.splice(pendingDeleteIdx, 1);
+     saveData();
+     applyFilters();
+     showToast('🎄 ลบข้อมูลนักเรียนเรียบร้อยแล้ว');
+   }
+   closeDeleteModal();
+ }
 
     function clearFilters() {
       document.getElementById('flt-gender').value = 'all';
