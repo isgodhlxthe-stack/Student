@@ -1,0 +1,328 @@
+<div class="nav-label">เมนูหลัก (Navigation)</div>
+    <button class="nav-btn active" data-page="dashboard" onclick="switchPage('dashboard')">
+      📊 หน้าแดชบอร์ดภาพรวม
+    </button>
+    <button class="nav-btn" data-page="manage" onclick="switchPage('manage')">
+      🗂️ กรอกและกรองข้อมูล
+    </button>
+
+    <div class="nav-label" style="margin-top: 20px;">จัดการไฟล์ข้อมูล (Data I/O)</div>
+    <input type="file" id="csv-file-input" accept=".csv" style="display:none" />
+    <button class="nav-btn" onclick="document.getElementById('csv-file-input').click()">
+      📥 นำเข้าไฟล์ CSV
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="nav-label" style="padding:0; margin-bottom:2px;">ส่งออกรายงาน (Export)</div>
+    <div class="export-grid">
+      <button class="btn-sm" onclick="exportPDF()" title="ส่งออกเป็น PDF">📄 PDF</button>
+      <button class="btn-sm" onclick="exportExcel()" title="ส่งออกเป็น Excel">📗 Excel</button>
+      <button class="btn-sm" onclick="exportCSV()" title="ส่งออกเป็น CSV">🧾 CSV</button>
+    </div>
+    <button class="btn-sm" onclick="resetDefaultData()">🔄 รีเซ็ตข้อมูลเริ่มต้น (1,000 คน)</button>
+    <button class="btn-sm" id="snow-toggle-btn" onclick="toggleSnow()">❄️ ปิดเอฟเฟกต์หิมะ</button>
+    <button class="btn-sm btn-logout" onclick="logoutAdmin()">🚪 ออกจากระบบ</button>
+  </div>
+</aside>
+
+<main class="main-content" id="printable-area">
+  <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+  <section id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">🎄 แดชบอร์ดวิเคราะห์ผลการเรียนนักเรียน</h2>
+        <p class="page-desc">สรุปข้อมูลเชิงลึกจากชุดข้อมูล StudentsPerformance_Christmas (อิงฐานข้อมูลจริงทั้งหมดในระบบ)</p>
+      </div>
+      <div class="status-pill" id="dash-count-badge">👥 นักเรียนทั้งหมด: 1,000 คน</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top"><span>จำนวนนักเรียนทั้งหมด</span><span>🎓</span></div>
+        <div class="kpi-val" id="kpi-total">1,000</div>
+        <div class="kpi-sub" id="kpi-gender-split">หญิง 518 • ชาย 482</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>เฉลี่ยคณิตศาสตร์ (Math)</span><span>🧮</span></div>
+        <div class="kpi-val" id="kpi-math">66.09</div>
+        <div class="kpi-sub" id="kpi-math-med">มัธยฐาน: 66.0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>เฉลี่ยการอ่าน (Reading)</span><span>📖</span></div>
+        <div class="kpi-val" id="kpi-reading">69.17</div>
+        <div class="kpi-sub" id="kpi-reading-med">มัธยฐาน: 70.0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span>เฉลี่ยการเขียน (Writing)</span><span>✍️</span></div>
+        <div class="kpi-val" id="kpi-writing">68.05</div>
+        <div class="kpi-sub" id="kpi-writing-med">มัธยฐาน: 69.0</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">1. คะแนนเฉลี่ย 3 วิชาแยกตามเพศ (Gender)</div>
+            <div class="chart-sub">เปรียบเทียบสมรรถนะระหว่างนักเรียนหญิงและนักเรียนชาย</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chart-gender"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">2. ผลของคอร์สเตรียมสอบ (Test Preparation)</div>
+            <div class="chart-sub">เปรียบเทียบคะแนนเฉลี่ยระหว่างผู้เรียนจบคอร์สกับไม่ได้เรียน</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chart-prep"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">3. คะแนนเฉลี่ยรวมตามระดับการศึกษาผู้ปกครอง</div>
+            <div class="chart-sub">เรียงลำดับจากระดับมัธยมศึกษาถึงปริญญาโท</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chart-edu"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">4. การกระจายช่วงคะแนนเฉลี่ยรวม (Score Distribution)</div>
+            <div class="chart-sub">จำนวนนักเรียนในแต่ละช่วงระดับคะแนน</div>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="chart-dist"></canvas></div>
+      </div>
+
+      <!-- Interactive Heatmap Card -->
+      <div class="chart-card full-width">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">5. แผนที่ความร้อนเชิงลึก (Interactive Heatmap)</div>
+            <div class="chart-sub" id="heatmap-desc">คะแนนเฉลี่ยรวม 3 วิชา จำแนกตามระดับการศึกษาผู้ปกครอง × กลุ่มเชื้อชาติ</div>
+          </div>
+          <div class="heatmap-tabs">
+            <button class="hm-tab active" data-hm="edu-race" onclick="setHeatmapMode('edu-race')">🎓 การศึกษาผู้ปกครอง × เชื้อชาติ</button>
+            <button class="hm-tab" data-hm="corr" onclick="setHeatmapMode('corr')">📐 เมทริกซ์สหสัมพันธ์ 3 วิชา (Pearson r)</button>
+          </div>
+        </div>
+        <div class="heatmap-wrapper" id="heatmap-container"></div>
+        <div class="hm-legend" id="heatmap-legend">
+          <span>คะแนนต่ำ</span>
+          <div class="hm-gradient"></div>
+          <span>คะแนนสูง</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: DATA & FILTER MANAGEMENT ==================== -->
+  <section id="page-manage" style="display:none;">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">🗂️ ระบบกรอก กรอง และจัดการข้อมูลนักเรียน</h2>
+        <p class="page-desc">เพิ่มข้อมูลนักเรียนใหม่ ค้นหา กรองตามช่วงคะแนน และแก้ไขหรือลบรายการได้ทันที</p>
+      </div>
+      <div class="status-pill" id="filtered-count-badge">🔍 แสดงผล: 1,000 / 1,000 รายการ</div>
+    </div>
+
+    <!-- Add / Edit Student Form -->
+    <div class="panel-card">
+      <div class="panel-title">
+        <span id="form-mode-title">➕ เพิ่มข้อมูลนักเรียนใหม่</span>
+        <button type="button" class="btn-sm" id="cancel-edit-btn" style="display:none;" onclick="cancelEdit()">ยกเลิกการแก้ไข</button>
+      </div>
+      <form id="student-form">
+        <input type="hidden" id="edit-index" value="-1" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>เพศ (Gender)</label>
+            <select id="f-gender" class="form-control">
+              <option value="female">female (หญิง)</option>
+              <option value="male">male (ชาย)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>กลุ่มเชื้อชาติ (Race/Ethnicity)</label>
+            <select id="f-race" class="form-control">
+              <option value="group A">group A</option>
+              <option value="group B">group B</option>
+              <option value="group C" selected>group C</option>
+              <option value="group D">group D</option>
+              <option value="group E">group E</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>การศึกษาผู้ปกครอง</label>
+            <select id="f-edu" class="form-control">
+              <option value="some high school">some high school</option>
+              <option value="high school">high school</option>
+              <option value="some college">some college</option>
+              <option value="associate's degree">associate's degree</option>
+              <option value="bachelor's degree">bachelor's degree</option>
+              <option value="master's degree">master's degree</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>อาหารกลางวัน (Lunch)</label>
+            <select id="f-lunch" class="form-control">
+              <option value="standard">standard</option>
+              <option value="free/reduced">free/reduced</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>คอร์สเตรียมสอบ (Test Prep)</label>
+            <select id="f-prep" class="form-control">
+              <option value="none">none</option>
+              <option value="completed">completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>คะแนน Math (0-100)</label>
+            <input type="number" id="f-math" class="form-control" min="0" max="100" value="75" required />
+          </div>
+          <div class="form-group">
+            <label>คะแนน Reading (0-100)</label>
+            <input type="number" id="f-reading" class="form-control" min="0" max="100" value="78" required />
+          </div>
+          <div class="form-group">
+            <label>คะแนน Writing (0-100)</label>
+            <input type="number" id="f-writing" class="form-control" min="0" max="100" value="76" required />
+          </div>
+        </div>
+        <div style="margin-top: 12px; display:flex; justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary" style="width:auto; padding: 10px 24px;" id="submit-student-btn">💾 บันทึกข้อมูลนักเรียน</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>🔍 ตัวกรองข้อมูล (Demographic & Score Filters)</span>
+        <button type="button" class="btn-sm" onclick="clearFilters()">🧹 ล้างตัวกรองทั้งหมด</button>
+      </div>
+      <div class="filter-grid">
+        <div class="form-group">
+          <label>กรองตามเพศ</label>
+          <select id="flt-gender" class="form-control" onchange="applyFilters()">
+            <option value="all">ทั้งหมด (All)</option>
+            <option value="female">female (หญิง)</option>
+            <option value="male">male (ชาย)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>กรองตามกลุ่มเชื้อชาติ</label>
+          <select id="flt-race" class="form-control" onchange="applyFilters()">
+            <option value="all">ทั้งหมด (All)</option>
+            <option value="group A">group A</option>
+            <option value="group B">group B</option>
+            <option value="group C">group C</option>
+            <option value="group D">group D</option>
+            <option value="group E">group E</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>กรองตามการศึกษาผู้ปกครอง</label>
+          <select id="flt-edu" class="form-control" onchange="applyFilters()">
+            <option value="all">ทั้งหมด (All)</option>
+            <option value="some high school">some high school</option>
+            <option value="high school">high school</option>
+            <option value="some college">some college</option>
+            <option value="associate's degree">associate's degree</option>
+            <option value="bachelor's degree">bachelor's degree</option>
+            <option value="master's degree">master's degree</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>กรองตามอาหารกลางวัน</label>
+          <select id="flt-lunch" class="form-control" onchange="applyFilters()">
+            <option value="all">ทั้งหมด (All)</option>
+            <option value="standard">standard</option>
+            <option value="free/reduced">free/reduced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>กรองตามคอร์สเตรียมสอบ</label>
+          <select id="flt-prep" class="form-control" onchange="applyFilters()">
+            <option value="all">ทั้งหมด (All)</option>
+            <option value="completed">completed</option>
+            <option value="none">none</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ค้นหาด่วน (พิมพ์คำค้นหา)</label>
+          <input type="text" id="flt-search" class="form-control" placeholder="เช่น group E, master, completed..." oninput="applyFilters()" />
+        </div>
+      </div>
+
+      <div class="score-filter-row">
+        <div class="form-group">
+          <label>ช่วงคะแนน Math (ต่ำสุด - สูงสุด)</label>
+          <div class="range-pair">
+            <input type="number" id="flt-math-min" class="form-control" value="0" min="0" max="100" oninput="applyFilters()" />
+            <span>ถึง</span>
+            <input type="number" id="flt-math-max" class="form-control" value="100" min="0" max="100" oninput="applyFilters()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ช่วงคะแนน Reading (ต่ำสุด - สูงสุด)</label>
+          <div class="range-pair">
+            <input type="number" id="flt-read-min" class="form-control" value="0" min="0" max="100" oninput="applyFilters()" />
+            <span>ถึง</span>
+            <input type="number" id="flt-read-max" class="form-control" value="100" min="0" max="100" oninput="applyFilters()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ช่วงคะแนน Writing (ต่ำสุด - สูงสุด)</label>
+          <div class="range-pair">
+            <input type="number" id="flt-write-min" class="form-control" value="0" min="0" max="100" oninput="applyFilters()" />
+            <span>ถึง</span>
+            <input type="number" id="flt-write-max" class="form-control" value="100" min="0" max="100" oninput="applyFilters()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>📋 ตารางข้อมูลนักเรียน (คลิกแก้ไขหรือลบได้รายแถว)</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Gender</th>
+              <th>Race/Ethnicity</th>
+              <th>Parental Education</th>
+              <th>Lunch</th>
+              <th>Test Prep</th>
+              <th>Math</th>
+              <th>Reading</th>
+              <th>Writing</th>
+              <th>Average</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="data-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <div id="page-info">แสดง 1 - 15 จาก 1,000 รายการ</div>
+        <div class="page-btns">
+          <button class="btn-sm" onclick="changePage(-1)">◀ ก่อนหน้า</button>
+          <button class="btn-sm" onclick="changePage(1)">ถัดไป ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
