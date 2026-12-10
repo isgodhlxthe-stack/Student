@@ -699,8 +699,62 @@
       display: flex;
       gap: 6px;
     }
+/* Christmas Delete Modal */
+    .xmas-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 24, 17, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+      padding: 20px;
+    }
+    .xmas-modal-backdrop.show { display: flex; }
+    .xmas-modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(160deg, #174431 0%, #0d2b1e 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px rgba(229, 185, 76, 0.2);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .xmas-modal-icon { font-size: 40px; margin-bottom: 8px; }
+    .xmas-modal-title {
+      font-family: 'Playfair Display', 'Noto Sans Thai', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .xmas-modal-text {
+      font-size: 14px;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .xmas-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .xmas-modal-actions .btn { flex: 1; margin-top: 0; }
+    .btn-cancel-xmas {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      border: 1px solid var(--pine-border);
+    }
+    .btn-cancel-xmas:hover { background: rgba(255, 255, 255, 0.18); }
 
-    /* Toast */
+/* Toast */
     #toast {
       position: fixed;
       bottom: 24px;
@@ -751,6 +805,18 @@
   <canvas id="snow-canvas"></canvas>
   <div id="toast"></div>
 
+<!-- Christmas Delete Modal -->
+  <div id="delete-modal" class="xmas-modal-backdrop">
+    <div class="xmas-modal-card">
+      <div class="xmas-modal-icon">🎄🎁</div>
+      <div class="xmas-modal-title">ยืนยันการลบข้อมูลนักเรียน</div>
+      <div class="xmas-modal-text" id="delete-modal-text">ต้องการลบข้อมูลรายการนี้ใช่หรือไม่?</div>
+      <div class="xmas-modal-actions">
+        <button type="button" class="btn btn-cancel-xmas" onclick="closeDeleteModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" onclick="confirmDeleteStudent()">🗑️ ลบข้อมูล</button>
+      </div>
+    </div>
+  </div>
   <!-- ==================== ADMIN LOGIN SCREEN ==================== -->
   <section id="login-screen">
     <div class="login-card">
@@ -1162,7 +1228,31 @@
         writing: r[7]
       }));
     }
+let pendingDeleteIdx = -1;
 
+    function deleteStudent(globalIdx) {
+      const s = students[globalIdx];
+      if (!s) return;
+      pendingDeleteIdx = globalIdx;
+      document.getElementById('delete-modal-text').innerHTML =
+        `ต้องการลบข้อมูลนักเรียน <strong style="color:var(--gold);">ID #${s.id}</strong> (${s.gender}, ${s.race}) ใช่หรือไม่?<br><span style="font-size:12px; color:var(--text-muted);">การลบนี้ไม่สามารถกู้คืนได้</span>`;
+      document.getElementById('delete-modal').classList.add('show');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteIdx = -1;
+      document.getElementById('delete-modal').classList.remove('show');
+    }
+
+    function confirmDeleteStudent() {
+      if (pendingDeleteIdx >= 0) {
+        students.splice(pendingDeleteIdx, 1);
+        saveData();
+        applyFilters();
+        showToast('🎄 ลบข้อมูลนักเรียนเรียบร้อยแล้ว');
+      }
+      closeDeleteModal();
+    }
     function loadData() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
